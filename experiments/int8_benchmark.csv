@@ -1,0 +1,2 @@
+model,samples,model_size_mb,mean_latency_ms,median_latency_ms,p95_latency_ms,min_latency_ms,max_latency_ms,throughput_samples_sec,baseline_rss_mib,loaded_rss_mib,observed_peak_rss_mib,incremental_rss_mib,accuracy,macro_f1,mean_confidence
+int8,200,67.344653,9.902693999174517,9.838599973591045,14.086214973940514,3.7653999752365053,16.519500000867993,100.982621505154,384.48828125,467.45703125,469.015625,84.52734375,0.905,0.9039409489623094,0.9807041174173355
