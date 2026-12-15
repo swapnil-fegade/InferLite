@@ -6,7 +6,7 @@ import numpy as np
 import onnxruntime as ort
 
 from transformers import AutoTokenizer
-from router import AdaptiveRouter
+from src.router import AdaptiveRouter
 
 
 ROOT = Path(__file__).resolve().parents[1]
