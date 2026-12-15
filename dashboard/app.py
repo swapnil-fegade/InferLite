@@ -223,7 +223,9 @@ with live_tab:
             text_auto=".2f",
         )
 
-        fig.update_layout(showlegend=False)
+        fig.update_layout(
+            showlegend=False, height=300, margin=dict(l=20, r=20, t=50, b=20)
+        )
 
         st.plotly_chart(fig, use_container_width=True)
 
@@ -267,7 +269,13 @@ with benchmark_tab:
                 color_discrete_map={"FP32": "#3B82F6", "INT8": "#14B8A6"},
             )
 
-            fig.update_layout(showlegend=False, xaxis_title=None, yaxis_title=title)
+            fig.update_layout(
+                showlegend=False,
+                xaxis_title=None,
+                yaxis_title=title,
+                height=300,
+                margin=dict(l=20, r=20, t=50, b=20),
+            )
 
             col.plotly_chart(fig, use_container_width=True)
 

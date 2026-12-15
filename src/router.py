@@ -54,7 +54,14 @@ class AdaptiveRouter:
         else:
             selected = candidates.sort_values("median_latency_ms").iloc[0]
 
-            reason = "Lowest eligible benchmark latency"
+            if mode == "auto":
+                reason = (
+                    "Lowest benchmark latency among models "
+                    f"meeting the {min_accuracy:.1%} accuracy "
+                    "requirement and memory constraints"
+                )
+            else:
+                reason = "Lowest eligible benchmark latency"
 
         return {
             "model": str(selected["model"]),
