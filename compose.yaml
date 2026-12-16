@@ -1,0 +1,43 @@
+name: inferlite
+services:
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: inferlite-api:0.1.0
+    container_name: inferlite-api
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - ./models:/app/models:ro
+      - ./experiments:/app/experiments:ro
+
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+
+    image: inferlite-dashboard:0.1.0
+    container_name: inferlite-dashboard
+
+    ports:
+      - "127.0.0.1:8501:8501"
+
+    environment:
+      API_URL: http://api:8000
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+    restart: unless-stopped

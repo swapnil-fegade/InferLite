@@ -1,6 +1,30 @@
-.venv/
+# Python
 __pycache__/
 *.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Models and caches
 models/
+.cache/
+.huggingface/
+
+# Secrets
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# MLOps
 mlruns/
+mlartifacts/
+mlflow.db
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

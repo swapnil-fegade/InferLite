@@ -20,7 +20,10 @@ class InferenceEngine:
     def __init__(self):
         self.router = AdaptiveRouter()
 
-        self.tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            str(ROOT / "models" / "tokenizer"),
+            local_files_only=True
+        )
 
         self.session = None
         self.active_model = None
