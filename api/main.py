@@ -1,18 +1,22 @@
+import psutil
 import time
 from contextlib import asynccontextmanager
 from threading import Lock
 from typing import Literal
 
-import psutil
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from src.engine import InferenceEngine
 
+from src.monitor import ResourceMonitor
 
 engine = None
 engine_lock = Lock()
 start_time = time.time()
+
+monitor = ResourceMonitor()
 
 
 @asynccontextmanager
@@ -101,14 +105,16 @@ def models():
 
 @app.get("/system")
 def system():
-    memory = psutil.virtual_memory()
+    return monitor.snapshot()
 
-    process = psutil.Process()
 
-    return {
-        "cpu_percent": psutil.cpu_percent(interval=0.1),
-        "total_ram_mib": round(memory.total / (1024**2), 2),
-        "available_ram_mib": round(memory.available / (1024**2), 2),
-        "ram_usage_percent": memory.percent,
-        "process_rss_mib": round(process.memory_info().rss / (1024**2), 2),
-    }
+@app.get("/telemetry")
+def telemetry():
+    with engine_lock:
+        return {
+            "active_model": engine.active_model,
+            "runtime_stats": {
+                model: stats.copy()
+                for model, stats in engine.router.runtime_stats.items()
+            },
+        }

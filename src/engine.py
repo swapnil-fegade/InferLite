@@ -1,3 +1,4 @@
+import os
 import gc
 import time
 from pathlib import Path
@@ -21,8 +22,7 @@ class InferenceEngine:
         self.router = AdaptiveRouter()
 
         self.tokenizer = AutoTokenizer.from_pretrained(
-            str(ROOT / "models" / "tokenizer"),
-            local_files_only=True
+            str(ROOT / "models" / "tokenizer"), local_files_only=True
         )
 
         self.session = None
@@ -40,7 +40,7 @@ class InferenceEngine:
 
         options = ort.SessionOptions()
 
-        options.intra_op_num_threads = 4
+        options.intra_op_num_threads = int(os.getenv("ORT_NUM_THREADS", "4"))
         options.inter_op_num_threads = 1
 
         options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
@@ -61,7 +61,11 @@ class InferenceEngine:
 
         total_start = time.perf_counter()
 
-        decision = self.router.select_model(mode=mode, min_accuracy=min_accuracy)
+        decision = self.router.select_model(
+            mode=mode,
+            min_accuracy=min_accuracy,
+            active_model=self.active_model,
+        )
 
         load_start = time.perf_counter()
 
@@ -84,6 +88,13 @@ class InferenceEngine:
         )[0]
 
         inference_ms = (time.perf_counter() - start) * 1000
+
+        self.router.record_execution(
+            model=self.active_model,
+            inference_ms=inference_ms,
+            load_ms=load_ms,
+            switched=switched,
+        )
 
         exp = np.exp(logits - np.max(logits, axis=1, keepdims=True))
 
