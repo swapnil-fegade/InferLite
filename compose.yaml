@@ -2,6 +2,11 @@ name: inferlite
 services:
 
   api:
+
+    mem_limit: 1g
+    
+    cpus: 2.0
+
     build:
       context: .
       dockerfile: Dockerfile
@@ -23,6 +28,11 @@ services:
     restart: unless-stopped
 
   dashboard:
+
+    mem_limit: 512m
+
+    cpus: 1.0
+
     build:
       context: .
       dockerfile: Dockerfile.dashboard
