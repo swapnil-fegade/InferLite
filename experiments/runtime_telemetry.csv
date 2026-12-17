@@ -1,0 +1,3 @@
+model,requests,loads,inference_ema_ms,load_ema_ms
+fp32,2,1,30.0835646,5396.089272
+int8,4,2,14.518785,1678.643275

@@ -1,0 +1,7 @@
+request_id,mode,model,model_switched,inference_ms,model_load_ms,total_latency_ms,available_ram_before_mib,prediction
+1,fast,int8,true,19.84,1786.76,1825.25,904.23,POSITIVE
+2,auto,int8,false,7.56,0,10.24,772.0,POSITIVE
+3,accurate,fp32,true,30.03,5396.09,5429.12,772.0,POSITIVE
+4,auto,fp32,false,30.28,0,33.57,559.38,POSITIVE
+5,fast,int8,true,9.49,1246.16,1258.78,559.38,POSITIVE
+6,auto,int8,false,9.37,0,11.69,766.02,POSITIVE
