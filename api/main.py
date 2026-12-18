@@ -54,6 +54,9 @@ class PredictionRequest(BaseModel):
 
     min_accuracy: float = Field(default=0.90, ge=0, le=1)
 
+    allow_cloud: bool = False
+    allow_unverified_cloud: bool = False
+
 
 @app.get("/")
 def root():
@@ -82,7 +85,11 @@ def predict(request: PredictionRequest):
     try:
         with engine_lock:
             result = engine.predict(
-                text=request.text, mode=request.mode, min_accuracy=request.min_accuracy
+                text=request.text,
+                mode=request.mode,
+                min_accuracy=request.min_accuracy,
+                allow_cloud=request.allow_cloud,
+                allow_unverified_cloud=request.allow_unverified_cloud,
             )
 
         return result
@@ -117,4 +124,16 @@ def telemetry():
                 model: stats.copy()
                 for model, stats in engine.router.runtime_stats.items()
             },
+            "cloud_stats": engine.cloud_stats.copy(),
         }
+
+
+@app.get("/cloud/status")
+def cloud_status():
+    return {
+        "enabled": engine.cloud.enabled,
+        "configured": engine.cloud.available,
+        "provider": "groq",
+        "model": engine.cloud.model,
+        "accuracy_verified": False,
+    }

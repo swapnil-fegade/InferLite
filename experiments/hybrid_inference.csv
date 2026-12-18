@@ -1,0 +1,6 @@
+test_id,min_accuracy,allow_cloud,allow_unverified_cloud,execution_target,model,status,inference_ms,total_latency_ms
+1,0.90,false,false,local,int8,success,14.42,1737.22
+2,0.90,true,true,local,int8,success,9.69,12.14
+3,0.95,false,false,none,none,rejected,,
+4,0.95,true,false,none,none,rejected,,
+5,0.95,true,true,cloud,openai/gpt-oss-20b,success,551.73,554.74

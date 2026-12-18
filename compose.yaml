@@ -25,6 +25,9 @@ services:
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
       ORT_NUM_THREADS: "2"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      GROQ_MODEL: "${GROQ_MODEL:-}"
+      CLOUD_ENABLED: "${CLOUD_ENABLED:-false}"
 
     restart: unless-stopped
 

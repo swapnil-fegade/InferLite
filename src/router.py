@@ -19,6 +19,10 @@ DEFAULT_LOAD_MS = {
 EMA_ALPHA = 0.2
 
 
+class RoutingError(RuntimeError):
+    pass
+
+
 class AdaptiveRouter:
     def __init__(self):
         self.monitor = ResourceMonitor()
@@ -141,7 +145,7 @@ class AdaptiveRouter:
             )
 
         if not candidates:
-            raise RuntimeError("No model satisfies the memory and accuracy constraints")
+            raise RoutingError("No model satisfies the memory and accuracy constraints")
 
         if mode == "accurate":
             selected = min(

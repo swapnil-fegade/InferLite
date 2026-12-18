@@ -1,0 +1,2 @@
+model,provider,queue_ms,prompt_ms,completion_ms,request_latency_ms,prompt_tokens,completion_tokens,total_tokens
+openai/gpt-oss-20b,groq,361.63,6.43,14.35,551.73,117,14,131

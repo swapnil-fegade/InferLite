@@ -7,7 +7,9 @@ import numpy as np
 import onnxruntime as ort
 
 from transformers import AutoTokenizer
-from src.router import AdaptiveRouter
+
+from src.router import AdaptiveRouter, RoutingError
+from src.cloud import CloudInference
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +22,15 @@ LABELS = ["NEGATIVE", "POSITIVE"]
 class InferenceEngine:
     def __init__(self):
         self.router = AdaptiveRouter()
+
+        self.cloud = CloudInference()
+
+        self.cloud_stats = {
+            "requests": 0,
+            "successes": 0,
+            "failures": 0,
+            "total_latency_ms": 0.0,
+        }
 
         self.tokenizer = AutoTokenizer.from_pretrained(
             str(ROOT / "models" / "tokenizer"), local_files_only=True
@@ -55,7 +66,7 @@ class InferenceEngine:
 
         return True
 
-    def predict(self, text, mode="auto", min_accuracy=0.90):
+    def _predict_local(self, text, mode="auto", min_accuracy=0.90):
         if not text.strip():
             raise ValueError("Input cannot be empty")
 
@@ -113,7 +124,80 @@ class InferenceEngine:
             "inference_ms": round(inference_ms, 2),
             "total_latency_ms": round(total_ms, 2),
             "routing": decision,
+            "execution_target": "local",
+            "provider": "onnxruntime",
         }
+
+    def predict(
+        self,
+        text,
+        mode="auto",
+        min_accuracy=0.90,
+        allow_cloud=False,
+        allow_unverified_cloud=False,
+    ):
+        if not text.strip():
+            raise ValueError("Input cannot be empty")
+
+        start = time.perf_counter()
+
+        try:
+            return self._predict_local(
+                text=text,
+                mode=mode,
+                min_accuracy=min_accuracy,
+            )
+
+        except RoutingError as error:
+            fallback_reason = str(error)
+
+            if not allow_cloud:
+                raise
+
+            if not self.cloud.available:
+                raise RoutingError(
+                    "Local inference unavailable and cloud inference is not configured"
+                ) from None
+
+            # Cloud accuracy is not yet benchmarked.
+            if mode == "auto" and not allow_unverified_cloud:
+                raise RoutingError(
+                    "Cloud accuracy has not been validated "
+                    "against the requested accuracy threshold"
+                ) from None
+
+            self.cloud_stats["requests"] += 1
+
+            try:
+                result = self.cloud.predict(text)
+
+            except RuntimeError:
+                self.cloud_stats["failures"] += 1
+                raise
+
+            self.cloud_stats["successes"] += 1
+
+            self.cloud_stats["total_latency_ms"] += result["inference_ms"]
+
+            result["total_latency_ms"] = round(
+                (time.perf_counter() - start) * 1000,
+                2,
+            )
+
+            result["routing"] = {
+                "model": result["model_used"],
+                "mode": mode,
+                "reason": "Local constraints triggered cloud fallback",
+                "fallback_reason": fallback_reason,
+                "benchmark_accuracy": None,
+                "accuracy_verified": False,
+                "session_reused": False,
+                "expected_latency_ms": None,
+                "available_ram_mib": None,
+                "incremental_rss_mib": None,
+            }
+
+            return result
 
 
 if __name__ == "__main__":
