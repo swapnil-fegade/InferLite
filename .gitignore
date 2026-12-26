@@ -6,7 +6,7 @@ venv/
 .pytest_cache/
 .ruff_cache/
 
-# Models and caches
+# Model artifacts and caches
 models/
 .cache/
 .huggingface/
@@ -17,7 +17,7 @@ models/
 !.env.example
 .streamlit/secrets.toml
 
-# MLOps
+# MLflow
 mlflow.db
 mlflow.db-*
 mlruns/
@@ -26,10 +26,6 @@ mlartifacts/
 # Logs
 *.log
 
-# OS files
+# Operating system
 .DS_Store
 Thumbs.db
-
-.env
-.env.*
-!.env.example
