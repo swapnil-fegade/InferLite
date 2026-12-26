@@ -1,0 +1,21 @@
+{
+    "dataset": "nyu-mll/glue",
+    "subset": "sst2",
+    "split": "validation",
+    "seed": 42,
+    "local_model": "distilbert-base-uncased-finetuned-sst-2-english",
+    "cloud_model": "openai/gpt-oss-20b",
+    "initial_samples": 200,
+    "full_validation_samples": 872,
+    "cloud_target_samples": 200,
+    "max_local_sequence_length": 128,
+    "batch_size": 1,
+    "warmup_runs": 10,
+    "native_cpu_threads": 4,
+    "docker_cpu_threads": 2,
+    "docker_api_memory_limit_mib": 1024,
+    "docker_api_cpu_limit": 2,
+    "routing_requests_per_policy": 30,
+    "stress_test_concurrency": [1, 2, 4, 8],
+    "stress_test_requests_per_level": 50
+}

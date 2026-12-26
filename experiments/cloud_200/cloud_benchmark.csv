@@ -1,0 +1,2 @@
+model,provider,requested_samples,completed_samples,evaluation_complete,accuracy,macro_f1,mean_latency_ms,median_latency_ms,p95_latency_ms,total_tokens
+openai/gpt-oss-20b,groq,200,200,True,0.915,0.9149808706959066,491.5503,505.24,629.9224999999999,32184

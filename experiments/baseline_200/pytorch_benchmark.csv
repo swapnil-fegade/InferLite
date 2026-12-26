@@ -1,0 +1,2 @@
+model,samples,model_size_mb,mean_latency_ms,median_latency_ms,p95_latency_ms,min_latency_ms,max_latency_ms,throughput_samples_sec,baseline_rss_mib,loaded_rss_mib,observed_peak_rss_mib,incremental_rss_mib,accuracy,macro_f1,mean_confidence
+pytorch,200,267.82004,28.92751799983671,27.792249980848283,41.89555001503321,16.940899949986488,55.188999976962805,34.569160064325075,392.4296875,744.890625,749.1171875,356.6875,0.915,0.9140524280189085,0.9834548512101173

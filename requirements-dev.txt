@@ -5,3 +5,5 @@ onnx==1.23.2
 onnxscript==0.7.2
 datasets==5.2.0
 scikit-learn==1.9.1
+python-dotenv==1.2.4
+mlflow==3.19.0

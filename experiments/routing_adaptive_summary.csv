@@ -1,0 +1,2 @@
+policy,requests,model_loads,session_reuses,mean_latency_ms,median_latency_ms,p95_latency_ms,total_execution_ms,total_loading_ms
+adaptive,30,12,18,370.3142999997605,30.53589999944961,1258.0518149998168,11109.428999992815,10511.23

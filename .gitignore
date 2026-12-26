@@ -18,9 +18,10 @@ models/
 .streamlit/secrets.toml
 
 # MLOps
+mlflow.db
+mlflow.db-*
 mlruns/
 mlartifacts/
-mlflow.db
 
 # Logs
 *.log

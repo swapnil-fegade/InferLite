@@ -14,16 +14,38 @@ from transformers import AutoTokenizer
 
 MODEL_NAME = "distilbert-base-uncased-finetuned-sst-2-english"
 
-NUM_SAMPLES = 200
+
 WARMUP_RUNS = 10
 MAX_LENGTH = 128
 NUM_THREADS = 4
 
 parser = argparse.ArgumentParser()
 
-parser.add_argument("--model", choices=["pytorch", "fp32", "int8"], required=True)
+parser.add_argument(
+    "--model",
+    choices=["pytorch", "fp32", "int8"],
+    required=True,
+)
+
+parser.add_argument(
+    "--samples",
+    type=int,
+    default=200,
+)
+
+parser.add_argument(
+    "--output",
+    type=str,
+    default="experiments",
+)
 
 args = parser.parse_args()
+
+NUM_SAMPLES = args.samples
+
+OUTPUT = Path(args.output)
+
+OUTPUT.mkdir(parents=True, exist_ok=True)
 
 process = psutil.Process(os.getpid())
 
@@ -36,6 +58,9 @@ def memory_mb():
 tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
 
 dataset = load_dataset("nyu-mll/glue", "sst2", split="validation")
+
+if not 1 <= NUM_SAMPLES <= len(dataset):
+    raise ValueError(f"Samples must be between 1 and {len(dataset)}")
 
 dataset = dataset.shuffle(seed=42).select(range(NUM_SAMPLES))
 
@@ -104,7 +129,7 @@ else:
 # Warm-up
 print(f"\nBenchmarking: {args.model}")
 
-for i in range(WARMUP_RUNS):
+for i in range(min(WARMUP_RUNS, NUM_SAMPLES)):
     infer(inputs[i])
 
 loaded_memory = memory_mb()
@@ -172,11 +197,14 @@ for key, value in results.items():
 
 
 # Save benchmark summary
-Path("experiments").mkdir(exist_ok=True)
 
-pd.DataFrame([results]).to_csv(f"experiments/{args.model}_benchmark.csv", index=False)
+pd.DataFrame([results]).to_csv(
+    OUTPUT / f"{args.model}_benchmark.csv",
+    index=False,
+)
 
 # Save individual predictions
+
 pd.DataFrame(
     {
         "text": texts,
@@ -185,6 +213,9 @@ pd.DataFrame(
         "confidence": confidences,
         "latency_ms": latencies,
     }
-).to_csv(f"experiments/{args.model}_predictions.csv", index=False)
+).to_csv(
+    OUTPUT / f"{args.model}_predictions.csv",
+    index=False,
+)
 
-print("\nResults saved to experiments/")
+print(f"\nResults saved to {OUTPUT}")
